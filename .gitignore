@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Armaghan OP Org.
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C# / .NET / VS
+.vs/
+*.user
+*.suo
+build/
+dist/
+bin/
+obj/
+
+# Game binaries & proprietary assets (never commit)
+*.exe
+*.exe.bak
+*.exe.orig
+*.dll
+*.qvm
+*.res
+*.dat
+*.mtp
+*.tga
+*.wav
+*.iff
+*.rar
+*.zip
+*.7z
+
+# Runtime & analysis artifacts
+*.log
+*.dmp
+*.tmp
+xref_cache.json
+patch_manifest.bin
+stock_delta.bin
