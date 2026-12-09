@@ -11,15 +11,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("IGI 2 Beta Patch")]
-[assembly: AssemblyDescription("Windows 10/11 DirectX Patch for Project IGI 2 (2002 Beta)")]
+[assembly: AssemblyTitle("IGI 2 Beta Patcher")]
+[assembly: AssemblyDescription("Windows 10/11 DirectX Patcher for Project IGI 2 (2002 Beta)")]
 [assembly: AssemblyCompany("Armaghan OP Org.")]
-[assembly: AssemblyProduct("Project IGI 2 Beta Patch")]
+[assembly: AssemblyProduct("Project IGI 2 Beta Patcher")]
 [assembly: AssemblyCopyright("© 2026 Armaghan OP Org.")]
 [assembly: AssemblyVersion("1.1.10.0")]
 [assembly: AssemblyFileVersion("1.1.10.0")]
 
-namespace IGI2BetaPatch {
+namespace IGI2BetaPatcher {
     internal sealed class PatchChunk {
         public uint Offset;
         public byte[] Expected;
@@ -128,7 +128,7 @@ namespace IGI2BetaPatch {
             _manifest = PatchManifest.LoadEmbedded();
             _stockDelta = StockDelta.TryLoadEmbedded();
 
-            Text = "IGI 2 Beta Patch";
+            Text = "IGI 2 Beta Patcher";
             Font = new Font("Segoe UI", 9f);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

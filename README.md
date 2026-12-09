@@ -46,7 +46,7 @@ All binary hooks are assembled into the unused `stxt371` PE section (`0x01dd0000
 ## Quick Start (Windows 10 + DirectX)
 
 ### Option A — Standalone GUI Patcher (No Python Required for Players)
-Download `IGI2BetaPatch.exe` from **Releases** (or build it yourself via `python patcher-gui/build_gui.py --input path/to/unpacked_igi2.exe.bak --stock path/to/original_igi2.exe`), select your 2002 Beta `igi2.exe` (supports both the original `4,733,732`-byte SafeDisc EXE and the unpacked `3,188,224`-byte EXE), click **Patch**, and drop `D3D8.dll` from **dgVoodoo 2** (`MS\x86\`) beside `igi2.exe`.
+Download `IGI2BetaPatcher.exe` from **Releases** (or build it yourself via `python patcher-gui/build_gui.py --input path/to/unpacked_igi2.exe.bak --stock path/to/original_igi2.exe`), select your 2002 Beta `igi2.exe` (supports both the original `4,733,732`-byte SafeDisc EXE and the unpacked `3,188,224`-byte EXE), click **Patch**, and drop `D3D8.dll` from **dgVoodoo 2** (`MS\x86\`) beside `igi2.exe`.
 
 ### Option B — Python CLI Patcher
 1. Install Python 3.8+ dependencies:

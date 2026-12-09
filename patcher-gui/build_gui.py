@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Armaghan OP Org.
 # Author: Armaghan OP Org. | License: MIT
-"""Build standalone native C# WinForms GUI Patcher (IGI2BetaPatch.exe) using .NET 4.x."""
+"""Build standalone native C# WinForms GUI Patcher (IGI2BetaPatcher.exe) using .NET 4.x."""
 
 import argparse
 import gzip
@@ -51,7 +51,7 @@ def generate_stock_delta(stock_path, patched_path, out_delta_path):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Build standalone IGI2BetaPatch.exe (no Python required for end users)."
+        description="Build standalone IGI2BetaPatcher.exe (no Python required for end users)."
     )
     parser.add_argument(
         "-i", "--input",
@@ -65,7 +65,7 @@ def main():
     )
     parser.add_argument(
         "-o", "--output",
-        default=os.path.join(BUILD_DIR, "IGI2BetaPatch.exe"),
+        default=os.path.join(BUILD_DIR, "IGI2BetaPatcher.exe"),
         help="Output EXE path",
     )
     args = parser.parse_args()
