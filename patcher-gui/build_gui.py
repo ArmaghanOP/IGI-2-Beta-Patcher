@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 PATCH_BUILDER = os.path.join(REPO_ROOT, "patcher", "patch_builder.py")
 DGVOODOO_CONF = os.path.join(REPO_ROOT, "configs", "dgVoodoo.conf")
+APP_ICON = os.path.join(REPO_ROOT, "myicon.ico")
 MANIFEST_FILE = os.path.join(HERE, "patch_manifest.bin")
 STOCK_DELTA_FILE = os.path.join(HERE, "stock_delta.bin")
 BUILD_DIR = os.path.join(REPO_ROOT, "build")
@@ -112,6 +113,7 @@ def main():
         "/platform:anycpu",
         "/optimize+",
         manifest_arg,
+        f"/win32icon:{APP_ICON}",
         f"/out:{args.output}",
         f"/resource:{MANIFEST_FILE},patch_manifest.bin",
         f"/resource:{DGVOODOO_CONF},dgVoodoo.conf",
@@ -123,6 +125,7 @@ def main():
         f"/r:{FX_DIR}\\System.Windows.Forms.dll",
         f"/r:{FX_DIR}\\System.Drawing.dll",
         os.path.join(HERE, "Program.cs"),
+        os.path.join(HERE, "FovSettingsForm.cs"),
     ])
 
     res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")

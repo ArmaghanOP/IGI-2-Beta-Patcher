@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Armaghan OP Org.")]
 [assembly: AssemblyProduct("Project IGI 2 Beta Patcher")]
 [assembly: AssemblyCopyright("© 2026 Armaghan OP Org.")]
-[assembly: AssemblyVersion("1.1.10.0")]
-[assembly: AssemblyFileVersion("1.1.10.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace IGI2BetaPatcher {
     internal sealed class PatchChunk {
@@ -111,6 +111,8 @@ namespace IGI2BetaPatcher {
     public sealed class PatcherForm : Form {
         private const int SafeDiscBetaSize = 4733732;
         private const string SafeDiscBetaSha256 = "976D77846642E2FC89C48F23577834F5A98AD49BA212FC65089D39725C5ACED8";
+        private const int WorldFovFileOffset = 0x2A5F50;
+        private const int WeaponFovFileOffset = 0x2A6448;
 
         private readonly PatchManifest _manifest;
         private readonly StockDelta _stockDelta;
@@ -208,7 +210,7 @@ namespace IGI2BetaPatcher {
 
             _txtLog = new TextBox {
                 Location = new Point(12, 194),
-                Size = new Size(492, 122),
+                Size = new Size(492, 96),
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
@@ -223,6 +225,15 @@ namespace IGI2BetaPatcher {
             };
             lnkDgVoodoo.LinkClicked += (s, e) => {
                 Process.Start(new ProcessStartInfo("https://dege.freeweb.hu/dgVoodoo2/dgVoodoo2/") { UseShellExecute = true });
+            };
+
+            var btnFov = new Button {
+                Text = "FOV Settings...",
+                Location = new Point(142, 294),
+                Size = new Size(92, 27)
+            };
+            btnFov.Click += (s, e) => {
+                using (var form = new FovSettingsForm(_txtPath.Text.Trim())) form.ShowDialog(this);
             };
 
             var lblCredit = new Label {
@@ -259,6 +270,7 @@ namespace IGI2BetaPatcher {
             Controls.Add(grpOptions);
             Controls.Add(_txtLog);
             Controls.Add(lnkDgVoodoo);
+            Controls.Add(btnFov);
             Controls.Add(lblCredit);
             Controls.Add(_btnRestore);
             Controls.Add(_btnPatch);
@@ -307,6 +319,15 @@ namespace IGI2BetaPatcher {
             return true;
         }
 
+        private static bool MatchesWithDefaultFov(byte[] data, byte[] expectedSha) {
+            if (data.Length != 3188224 || WorldFovFileOffset + 8 > data.Length || WeaponFovFileOffset + 8 > data.Length)
+                return false;
+            byte[] normalized = (byte[])data.Clone();
+            Buffer.BlockCopy(BitConverter.GetBytes(90.0 * (Math.PI / 360.0)), 0, normalized, WorldFovFileOffset, 8);
+            Buffer.BlockCopy(BitConverter.GetBytes(60.0 * (Math.PI / 360.0)), 0, normalized, WeaponFovFileOffset, 8);
+            return BytesEqual(Sha256Of(normalized), expectedSha);
+        }
+
         private void InspectTarget() {
             string path = (_txtPath.Text ?? string.Empty).Trim();
             string bakPath = string.IsNullOrEmpty(path) ? string.Empty : path + ".bak";
@@ -326,11 +347,12 @@ namespace IGI2BetaPatcher {
                 string shaHex = HexOf(sha);
                 _lblHash.Text = string.Format("{0:N0} bytes  |  SHA-256: {1}", data.Length, shaHex);
 
-                if (BytesEqual(sha, _manifest.OutputSha256)) {
+                if (BytesEqual(sha, _manifest.OutputSha256) || MatchesWithDefaultFov(data, _manifest.OutputSha256)) {
                     _lblStatus.Text = "Already patched.";
                     _lblStatus.ForeColor = Color.DarkBlue;
                     _btnPatch.Enabled = false;
-                } else if (data.Length == _manifest.InputSize && BytesEqual(sha, _manifest.InputSha256)) {
+                } else if (data.Length == _manifest.InputSize &&
+                    (BytesEqual(sha, _manifest.InputSha256) || MatchesWithDefaultFov(data, _manifest.InputSha256))) {
                     _lblStatus.Text = "Ready (unpacked 2002 Beta igi2.exe).";
                     _lblStatus.ForeColor = Color.DarkGreen;
                     _btnPatch.Enabled = true;
@@ -365,7 +387,8 @@ namespace IGI2BetaPatcher {
                 byte[] patchedBytes;
                 byte[] expectedOutSha;
 
-                if (src.Length == _manifest.InputSize && BytesEqual(srcSha, _manifest.InputSha256)) {
+                if (src.Length == _manifest.InputSize &&
+                    (BytesEqual(srcSha, _manifest.InputSha256) || MatchesWithDefaultFov(src, _manifest.InputSha256))) {
                     patchedBytes = (byte[])src.Clone();
                     foreach (var chunk in _manifest.Chunks) {
                         for (int i = 0; i < chunk.Expected.Length; i++) {
@@ -386,7 +409,7 @@ namespace IGI2BetaPatcher {
                 }
 
                 byte[] outSha = Sha256Of(patchedBytes);
-                if (!BytesEqual(outSha, expectedOutSha))
+                if (!BytesEqual(outSha, expectedOutSha) && !MatchesWithDefaultFov(patchedBytes, expectedOutSha))
                     throw new InvalidOperationException("Output SHA-256 verification failed. File was not modified.");
 
                 if (_chkBackup.Checked) {
